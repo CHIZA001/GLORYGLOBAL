@@ -502,9 +502,99 @@ const addSalePayment = async (req, res) => {
         });
     }
 };
+// GET SALES SUMMARY
+const getSalesSummary = async (req, res) => {
+    try {
+        const { startDate, endDate } = req.query;
+
+        const filter = {};
+
+        // FILTER BY DATE
+        if (startDate || endDate) {
+            filter.createdAt = {};
+
+            if (startDate) {
+                const start = new Date(startDate);
+
+                if (isNaN(start.getTime())) {
+                    return res.status(400).json({
+                        message: "Invalid start date"
+                    });
+                }
+
+                start.setHours(0, 0, 0, 0);
+                filter.createdAt.$gte = start;
+            }
+
+            if (endDate) {
+                const end = new Date(endDate);
+
+                if (isNaN(end.getTime())) {
+                    return res.status(400).json({
+                        message: "Invalid end date"
+                    });
+                }
+
+                end.setHours(23, 59, 59, 999);
+                filter.createdAt.$lte = end;
+            }
+        }
+
+        const summary = await Sale.aggregate([
+            { $match: filter },
+            {
+                $group: {
+                    _id: null,
+
+                    totalSales: { $sum: 1 },
+
+                    totalRevenue: {
+                        $sum: "$totalAmount"
+                    },
+
+                    amountCollected: {
+                        $sum: "$amountPaid"
+                    },
+
+                    outstandingBalance: {
+                        $sum: "$balanceDue"
+                    },
+
+                    grossProfit: {
+                        $sum: "$grossProfit"
+                    }
+                }
+            }
+        ]);
+
+        const result = summary[0] || {
+            totalSales: 0,
+            totalRevenue: 0,
+            amountCollected: 0,
+            outstandingBalance: 0,
+            grossProfit: 0
+        };
+
+        delete result._id;
+
+        res.status(200).json({
+            message: "Sales summary retrieved successfully",
+            summary: result
+        });
+
+    } catch (error) {
+        console.error("Sales summary error:", error);
+
+        res.status(500).json({
+            message: "Failed to retrieve sales summary",
+            error: error.message
+        });
+    }
+};
 module.exports = {
     createSale,
     getAllSales,
     getSaleBySaleNumber,
-    addSalePayment
+    addSalePayment,
+    getSalesSummary
 };

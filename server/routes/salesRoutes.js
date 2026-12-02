@@ -5,7 +5,8 @@ const {
     createSale,
     getAllSales,
     getSaleBySaleNumber,
-    addSalePayment
+    addSalePayment,
+    getSalesSummary
 } = require("../controller/salesController");
 
 // CREATE SALE
@@ -13,6 +14,9 @@ router.post("/", createSale);
 
 // GET ALL SALES
 router.get("/", getAllSales);
+
+// GET SALES SUMMARY
+router.get("/summary", getSalesSummary);
 
 // GET INDIVIDUAL SALE
 router.get("/:saleNumber", getSaleBySaleNumber);
