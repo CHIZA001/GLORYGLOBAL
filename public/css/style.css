@@ -1,0 +1,265 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    color: #222;
+}
+
+/* Header */
+
+header {
+    background: rgba(23, 23, 23, 0.92);
+    color: #ffffff;
+    padding: 22px 30px;
+    border-bottom: 3px solid #f28c28;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+header h1 {
+    color: #f28c28;
+    font-size: 24px;
+}
+
+header p {
+    margin-top: 6px;
+    color: #ffffff;
+}
+/* Main content */
+
+main {
+    padding: 30px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+/* Date filter */
+
+.date-filter button {
+    background: #171717;
+    color: #ffffff;
+    border: 1px solid #f28c28;
+}
+
+.date-filter button:hover {
+    background: #f28c28;
+    color: #171717;
+}
+
+input,
+button {
+    background: #f28c28;
+    color: #171717;
+    border: 1px solid #f28c28;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: #ffffff;
+    color: #171717;
+    border-color: #ffffff;
+}
+/* Dashboard cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.card h3 {
+    color: #666;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.card p {
+    font-size: 25px;
+    font-weight: bold;
+    color: #171717;
+}
+
+/* Status message */
+
+#status {
+    margin-bottom: 20px;
+    color: #666;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    main {
+        padding: 20px;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 20px;
+    }
+
+    .date-filter {
+        width: 100%;
+    }
+
+    .date-filter input {
+        width: 100%;
+    }
+}
+/* Product Management */
+
+#productFormSection {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+#productFormSection h2 {
+    margin-bottom: 20px;
+}
+
+#productForm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+#productForm input,
+#productForm textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+#productForm textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#searchProduct {
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+
+/* Products table */
+
+#productsContainer {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+th,
+td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #171717;
+    color: white;
+    font-size: 14px;
+}
+
+td {
+    font-size: 14px;
+}
+
+tbody tr:hover {
+    background: #fff7ed;
+}
+
+td button {
+    margin: 3px;
+    padding: 8px 12px;
+}
+
+#productStatus {
+    margin-bottom: 15px;
+    color: #666;
+}
+/* INVENTORY GREEN THEME */
+
+header {
+    background: #12372a;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    color: white;
+}
+
+.inventory-container {
+    background: #f4f6f9;
+    padding: 25px;
+}
+
+.inventory-card {
+    background: white;
+    border-left: 5px solid #12372a;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.inventory-buttons button,
+#stockFormSection button {
+    background: #12372a;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.inventory-buttons button:hover,
+#stockFormSection button:hover {
+    background: #1b513d;
+}
+
+.inventory-container h2 {
+    color: #12372a;
+}
+
+.inventory-history-section table th {
+    background: #12372a;
+    color: white;
+}

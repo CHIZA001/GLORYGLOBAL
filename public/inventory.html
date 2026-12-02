@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | Glory Global Merchandise</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>GLORY GLOBAL MERCHANDISE</h1>
+        <p>Inventory Management</p>
+    </header>
+
+    <main class="inventory-container">
+
+        <section class="inventory-overview">
+            <h2>Inventory Overview</h2>
+
+            <div class="inventory-cards">
+                <div class="inventory-card">
+                    <h3>Total Low Stock</h3>
+                    <p id="lowStockCount">0</p>
+                </div>
+
+                <div class="inventory-card">
+                    <h3>Out of Stock</h3>
+                    <p id="outOfStockCount">0</p>
+                </div>
+
+                <div class="inventory-card">
+                    <h3>Total Alerts</h3>
+                    <p id="totalAlerts">0</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="inventory-actions">
+            <h2>Stock Operations</h2>
+
+            <div class="inventory-buttons">
+                <button onclick="showStockForm('IN')">Stock In</button>
+                <button onclick="showStockForm('OUT')">Stock Out</button>
+                <button onclick="showStockForm('ADJUSTMENT')">Adjust Stock</button>
+            </div>
+
+            <div id="stockFormSection" style="display: none;">
+                <h3 id="stockFormTitle">Stock Operation</h3>
+
+                <form id="stockForm">
+                    <label for="productId">Select Product</label>
+                    <select id="productId" required>
+                        <option value="">Loading products...</option>
+                    </select>
+
+                    <label for="quantity" id="quantityLabel">Quantity</label>
+                    <input type="number" id="quantity" min="1" step="1" required>
+
+                    <label for="reason">Reason</label>
+                    <input type="text" id="reason" required>
+
+                    <label for="performedBy">Performed By</label>
+                    <input type="text" id="performedBy" required>
+
+                    <button type="submit" id="submitStockButton">
+                        Submit
+                    </button>
+
+                    <button type="button" onclick="hideStockForm()">
+                        Cancel
+                    </button>
+                </form>
+            </div>
+
+            <p id="inventoryStatus"></p>
+        </section>
+
+        <section class="low-stock-section">
+            <h2>Low Stock Alerts</h2>
+            <div id="lowStockProducts">
+                Loading stock alerts...
+            </div>
+        </section>
+
+        <section class="inventory-history-section">
+            <h2>Inventory History</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Previous Stock</th>
+                            <th>New Stock</th>
+                            <th>Reason</th>
+                            <th>Performed By</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="inventoryHistory">
+                        <tr>
+                            <td colspan="8">Loading inventory history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/inventory.js"></script>
+</body>
+</html>

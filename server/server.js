@@ -6,6 +6,7 @@ const express = require("express");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const path = require("path");
 
 // Import Routes
 const staffRoutes = require("./routes/staffRoutes");
@@ -16,6 +17,10 @@ const salesRoutes = require("./routes/salesRoutes");
 // Middleware
 app.use(express.json());
 app.use(cors());
+
+// Serve Frontend
+app.use(express.static(path.join(__dirname, "../public")));
+
 
 // Staff Routes
 app.use("/api/staff", staffRoutes);

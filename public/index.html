@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Glory Global Merchandise | Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Glory Global Merchandise</h1>
+        <p>Business Management Dashboard</p>
+    </header>
+
+    <main>
+        <div class="top-bar">
+            <h2>Dashboard</h2>
+
+            <div class="date-filter">
+                <input type="date" id="startDate">
+                <input type="date" id="endDate">
+
+                <button onclick="loadSummary()">Filter</button>
+                <button onclick="clearFilter()">Clear</button>
+            </div>
+        </div>
+
+        <p id="status">Loading sales summary...</p>
+
+        <section class="cards">
+
+            <div class="card">
+                <h3>Total Sales</h3>
+                <p id="totalSales">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Revenue</h3>
+                <p id="totalRevenue">₦0</p>
+            </div>
+
+            <div class="card">
+                <h3>Amount Collected</h3>
+                <p id="amountCollected">₦0</p>
+            </div>
+
+            <div class="card">
+                <h3>Outstanding Balance</h3>
+                <p id="outstandingBalance">₦0</p>
+            </div>
+
+            <div class="card">
+                <h3>Gross Profit</h3>
+                <p id="grossProfit">₦0</p>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>

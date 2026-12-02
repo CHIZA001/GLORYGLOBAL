@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Products | Glory Global Merchandise</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Glory Global Merchandise</h1>
+        <p>Product Management</p>
+    </header>
+
+    <main>
+
+        <div class="top-bar">
+            <h2>Products</h2>
+
+            <button onclick="showProductForm()">
+                + Add Product
+            </button>
+        </div>
+
+        <section id="productFormSection" style="display: none;">
+            <h2 id="formTitle">Add New Product</h2>
+
+            <form id="productForm">
+
+                <input type="text" id="productCode"
+                    placeholder="Product Code" required>
+
+                <input type="text" id="productName"
+                    placeholder="Product Name" required>
+
+                <input type="text" id="category"
+                    placeholder="Category" required>
+
+                <input type="text" id="supplier"
+                    placeholder="Supplier" required>
+
+                <input type="number" id="costPrice"
+                    placeholder="Cost Price" min="0" required>
+
+                <input type="number" id="sellingPrice"
+                    placeholder="Selling Price" min="0" required>
+
+                <input type="number" id="quantity"
+                    placeholder="Opening Stock" min="0" value="0">
+
+                <input type="number" id="lowStockLevel"
+                    placeholder="Low Stock Level" min="0" value="5">
+
+                <textarea id="description"
+                    placeholder="Product Description"></textarea>
+
+                <button type="submit">Save Product</button>
+
+                <button type="button" onclick="hideProductForm()">
+                    Cancel
+                </button>
+
+            </form>
+        </section>
+
+        <br>
+
+        <input
+            type="text"
+            id="searchProduct"
+            placeholder="Search products..."
+        >
+
+        <p id="productStatus">Loading products...</p>
+
+        <div id="productsContainer"></div>
+
+    </main>
+
+    <script src="js/products.js"></script>
+
+</body>
+</html>
