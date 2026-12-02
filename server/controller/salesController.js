@@ -243,8 +243,7 @@ const createSale = async (req, res) => {
         await session.endSession();
     }
 };
-
-// GET ALL SALES WITH SEARCH AND FILTERS
+// GET ALL SALES WITH SEARCH, FILTERS AND PAGINATION
 const getAllSales = async (req, res) => {
     try {
         const {
@@ -252,16 +251,46 @@ const getAllSales = async (req, res) => {
             salesperson,
             paymentStatus,
             startDate,
-            endDate
+            endDate,
+            page = 1,
+            limit = 20
         } = req.query;
+
+        const currentPage = Number(page);
+        const pageLimit = Number(limit);
+
+        // VALIDATE PAGINATION
+        if (
+            !Number.isInteger(currentPage) ||
+            currentPage < 1 ||
+            !Number.isInteger(pageLimit) ||
+            pageLimit < 1 ||
+            pageLimit > 100
+        ) {
+            return res.status(400).json({
+                message: "Page must be positive and limit must be between 1 and 100"
+            });
+        }
+
+        const skip = (currentPage - 1) * pageLimit;
 
         const filter = {};
 
         // SEARCH BY SALE NUMBER OR CUSTOMER
         if (search) {
             filter.$or = [
-                { saleNumber: { $regex: search, $options: "i" } },
-                { customerName: { $regex: search, $options: "i" } }
+                {
+                    saleNumber: {
+                        $regex: search,
+                        $options: "i"
+                    }
+                },
+                {
+                    customerName: {
+                        $regex: search,
+                        $options: "i"
+                    }
+                }
             ];
         }
 
@@ -269,13 +298,27 @@ const getAllSales = async (req, res) => {
         if (salesperson) {
             filter.salesperson = {
                 $regex: salesperson,
-                $options: "i"
             };
+            filter.salesperson.$options = "i";
         }
 
         // FILTER BY PAYMENT STATUS
         if (paymentStatus) {
-            filter.paymentStatus = paymentStatus.toUpperCase();
+            const validStatuses = [
+                "PAID",
+                "UNPAID",
+                "PARTIALLY_PAID"
+            ];
+
+            const status = paymentStatus.toUpperCase();
+
+            if (!validStatuses.includes(status)) {
+                return res.status(400).json({
+                    message: "Invalid payment status"
+                });
+            }
+
+            filter.paymentStatus = status;
         }
 
         // FILTER BY DATE
@@ -283,21 +326,50 @@ const getAllSales = async (req, res) => {
             filter.createdAt = {};
 
             if (startDate) {
-                filter.createdAt.$gte = new Date(startDate);
+                const start = new Date(startDate);
+
+                if (isNaN(start.getTime())) {
+                    return res.status(400).json({
+                        message: "Invalid start date"
+                    });
+                }
+
+                start.setHours(0, 0, 0, 0);
+                filter.createdAt.$gte = start;
             }
 
             if (endDate) {
                 const end = new Date(endDate);
+
+                if (isNaN(end.getTime())) {
+                    return res.status(400).json({
+                        message: "Invalid end date"
+                    });
+                }
+
                 end.setHours(23, 59, 59, 999);
                 filter.createdAt.$lte = end;
             }
         }
 
+        // COUNT ALL MATCHING SALES
+        const totalSales = await Sale.countDocuments(filter);
+
+        // GET SALES FOR THE REQUESTED PAGE
         const sales = await Sale.find(filter)
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(pageLimit);
+
+        const totalPages = Math.ceil(totalSales / pageLimit);
 
         res.status(200).json({
-            count: sales.length,
+            count: totalSales,
+            page: currentPage,
+            limit: pageLimit,
+            totalPages,
+            hasNextPage: currentPage < totalPages,
+            hasPreviousPage: currentPage > 1,
             sales
         });
 

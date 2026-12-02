@@ -4,7 +4,8 @@ const router = express.Router();
 const {
     createSale,
     getAllSales,
-    getSaleBySaleNumber
+    getSaleBySaleNumber,
+    addSalePayment
 } = require("../controller/salesController");
 
 // CREATE SALE
