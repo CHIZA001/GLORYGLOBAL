@@ -6,7 +6,8 @@ const productSchema = new mongoose.Schema(
             type: String,
             required: true,
             unique: true,
-            trim: true
+            trim: true,
+            uppercase: true
         },
 
         productName: {
@@ -23,8 +24,37 @@ const productSchema = new mongoose.Schema(
 
         supplier: {
             type: String,
-            required: true,
-            trim: true
+            trim: true,
+            default: ""
+        },
+
+        brand: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        size: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        model: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        partNumber: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        specifications: {
+            type: mongoose.Schema.Types.Mixed,
+            default: {}
         },
 
         costPrice: {
@@ -53,7 +83,8 @@ const productSchema = new mongoose.Schema(
 
         description: {
             type: String,
-            trim: true
+            trim: true,
+            default: ""
         },
 
         status: {

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import Products from "./pages/Products.jsx";
 
 
 function Placeholder({ title }) {
@@ -18,7 +19,7 @@ function App() {
       <Routes>
         <Route element={<MainLayout />}>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/products" element={<Placeholder title="Products" />} />
+          <Route path="/products" element={<Products />} />
           <Route path="/inventory" element={<Placeholder title="Inventory" />} />
           <Route path="/sales" element={<Placeholder title="Sales" />} />
           <Route path="/staff" element={<Placeholder title="Staff Management" />} />

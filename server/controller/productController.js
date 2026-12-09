@@ -1,165 +1,32 @@
-// const Product = require("../models/Product");
-// // const express = require("express");
-// // Create a new product
-// const createProduct = async (req, res) => {
-//     try {
-//         const {
-//             productCode,
-//             productName,
-//             category,
-//             supplier,
-//             costPrice,
-//             sellingPrice,
-//             quantity,
-//             lowStockLevel,
-//             description
-//         } = req.body;
-
-//         if (
-//             !productCode ||
-//             !productName ||
-//             !category ||
-//             !supplier ||
-//             costPrice === undefined ||
-//             sellingPrice === undefined
-//         ) {
-//             return res.status(400).json({
-//                 message: "Please provide all required product fields"
-//             });
-//         }
-
-//         const existingProduct = await Product.findOne({ productCode });
-
-//         if (existingProduct) {
-//             return res.status(400).json({
-//                 message: "A product with this product code already exists"
-//             });
-//         }
-
-//         const newProduct = new Product({
-//             productCode,
-//             productName,
-//             category,
-//             supplier,
-//             costPrice,
-//             sellingPrice,
-//             quantity: quantity || 0,
-//             lowStockLevel: lowStockLevel || 5,
-//             description
-//         });
-
-//         await newProduct.save();
-
-//         res.status(201).json({
-//             message: "Product created successfully",
-//             product: newProduct
-//         });
-
-//     } catch (error) {
-//         console.error("Error creating product:", error);
-
-//         res.status(500).json({
-//             message: "Server error while creating product"
-//         });
-//     }
-// };
-// const getAllProducts = async (req, res) => {
-//     try{
-//         const products = await Product.find();
-//         res.status(200).json({
-//             count: products.length,
-//             products
-//         });
-//     } catch (error){
-//         console.error("Error fetching products:", error);
-        
-//         res.status(500).json({
-//             message:"Server error while fetching"
-//         });
-//     }
-// };
-// const getProductByCode = async (req, res) => {
-//     try {
-//         const { productCode } = req.params;
-
-//         const product = await Product.findOne({ productCode });
-
-//         if (!product) {
-//             return res.status(404).json({
-//                 message: "Product not found"
-//             });
-//         }
-
-//         res.status(200).json({
-//             product
-//         });
-
-//     } catch (error) {
-//         console.error("Error fetching product:", error);
-
-//         res.status(500).json({
-//             message: "Server error while fetching product"
-//         });
-//     }
-// };
-// const updateProduct = async (req, res) => {
-//     try {
-//         const { productCode } = req.params;
-//         const product = await Product.findOne({ productCode});
-//         if (!product) {
-//             return res.status(404).json({
-//                 message: "product not found"
-//             });
-//         }
-
-//         const{ 
-//             productName,
-//             category,
-//             supplier,
-//             costPrice,
-//             sellingPrice,
-//             lowStockLevel,
-//             description
-//         } = req.body;
-//         if (productName !==undefined) product.productName = productName;
-//         if (category !== undefined) product.category = category;
-//         if (supplier !==undefined) product.supplier = supplier;
-//         if (costPrice !==undefined) product.costPrice = costPrice;
-//         if (sellingPrice !== undefined) product.sellingPrice = sellingPrice;
-//         if (lowStockLevel !== undefined) product.lowStockLevel = lowStockLevel;
-//         if (description !== undefined) product.description = description;
-
-//         await product.save();
-//         res.status(200).json({
-//             message: "Product updated successfully",
-//             product
-//         });
-//     } catch (error) {
-//         console.error("Error updating product:", error);
-//         res.status(500).json({
-//             message: "server error while updating product"
-//         });
-//     }
-// }
-// module.exports = {
-//     createProduct,
-//     // getProducts,
-//     // getProductById,
-//     getAllProducts,
-//     getProductByCode,
-//     updateProduct,
-//     deleteProduct
-// };
 const Product = require("../models/Product");
+const ProductCounter = require("../models/ProductCounter");
 
-// Create a new product
+// GENERATE PRODUCT CODE PREFIX
+const generateProductPrefix = (productName) => {
+    const words = productName
+        .toUpperCase()
+        .replace(/[^A-Z0-9\s]/g, "")
+        .trim()
+        .split(/\s+/);
+
+    if (words.length === 1) {
+        return words[0].substring(0, 4);
+    }
+
+    return words[0].charAt(0) + words[1].substring(0, 3);
+};
+// CREATE PRODUCT
 const createProduct = async (req, res) => {
     try {
         const {
-            productCode,
             productName,
             category,
             supplier,
+            brand,
+            size,
+            model,
+            partNumber,
+            specifications,
             costPrice,
             sellingPrice,
             quantity,
@@ -167,51 +34,62 @@ const createProduct = async (req, res) => {
             description
         } = req.body;
 
+        // VALIDATE REQUIRED FIELDS
         if (
-            !productCode ||
             !productName ||
             !category ||
-            !supplier ||
             costPrice === undefined ||
             sellingPrice === undefined
         ) {
             return res.status(400).json({
-                message: "Please provide all required product fields"
+                message: "Please provide product name, category, cost price and selling price."
             });
         }
 
-        const existingProduct = await Product.findOne({ productCode });
+        // GENERATE PRODUCT CODE
+        const prefix = generateProductPrefix(productName);
 
-        if (existingProduct) {
-            return res.status(400).json({
-                message: "A product with this product code already exists"
-            });
-        }
+        const counter = await ProductCounter.findOneAndUpdate(
+            { prefix },
+            { $inc: { sequence: 1 } },
+            {
+                new: true,
+                upsert: true,
+                setDefaultsOnInsert: true
+            }
+        );
 
-        const newProduct = new Product({
+        const productCode = `GLG-${prefix}-${String(counter.sequence).padStart(4, "0")}`;
+
+        // CREATE PRODUCT
+        const product = await Product.create({
             productCode,
             productName,
             category,
-            supplier,
-            costPrice,
-            sellingPrice,
-            quantity: quantity || 0,
-            lowStockLevel: lowStockLevel || 5,
-            description
+            supplier: supplier || "",
+            brand: brand || "",
+            size: size || "",
+            model: model || "",
+            partNumber: partNumber || "",
+            specifications: specifications || {},
+            costPrice: Number(costPrice),
+            sellingPrice: Number(sellingPrice),
+            quantity: Number(quantity ?? 0),
+            lowStockLevel: Number(lowStockLevel ?? 5),
+            description: description || ""
         });
 
-        await newProduct.save();
-
-        res.status(201).json({
+        return res.status(201).json({
             message: "Product created successfully",
-            product: newProduct
+            product
         });
 
     } catch (error) {
-        console.error("Error creating product:", error);
+        console.error("Create Product Error:", error);
 
-        res.status(500).json({
-            message: "Server error while creating product"
+        return res.status(500).json({
+            message: "Failed to create product",
+            error: error.message
         });
     }
 };
