@@ -5,6 +5,7 @@ const API_URL = "/api";
 function Inventory() {
     const [products, setProducts] = useState([]);
     const [history, setHistory] = useState([]);
+
     const [historySearch, setHistorySearch] = useState("");
     const [operationFilter, setOperationFilter] = useState("ALL");
     const [startDate, setStartDate] = useState("");
@@ -88,11 +89,13 @@ function Inventory() {
 
         } catch (err) {
             setError(err.message);
+
         } finally {
             setLoading(false);
         }
     };
 
+    // LOAD DATA WHEN PAGE OPENS
     useEffect(() => {
         loadInventory();
     }, []);
@@ -128,7 +131,11 @@ function Inventory() {
 
         const quantity = Number(form.quantity);
 
-        if (!form.productId || !form.reason.trim() || !form.performedBy.trim()) {
+        if (
+            !form.productId ||
+            !form.reason.trim() ||
+            !form.performedBy.trim()
+        ) {
             setStatus("Please complete all fields.");
             return;
         }
@@ -142,6 +149,7 @@ function Inventory() {
         }
 
         let endpoint = "";
+
         let requestBody = {
             productId: form.productId,
             reason: form.reason.trim(),
@@ -188,6 +196,7 @@ function Inventory() {
 
         } catch (err) {
             setStatus(err.message);
+
         } finally {
             setSubmitting(false);
         }
@@ -200,13 +209,57 @@ function Inventory() {
         return new Date(date).toLocaleString();
     };
 
+    // FILTER INVENTORY HISTORY
+    const filteredHistory = history.filter((transaction) => {
+        const search = historySearch.toLowerCase();
+
+        const productName = transaction.product?.productName || "";
+        const productCode = transaction.product?.productCode || "";
+        const reason = transaction.reason || "";
+        const performedBy = transaction.performedBy || "";
+
+        const matchesSearch =
+            productName.toLowerCase().includes(search) ||
+            productCode.toLowerCase().includes(search) ||
+            reason.toLowerCase().includes(search) ||
+            performedBy.toLowerCase().includes(search);
+
+        const matchesOperation =
+            operationFilter === "ALL" ||
+            transaction.transactionType === operationFilter;
+
+        const transactionDate = new Date(transaction.createdAt);
+
+        const localDate =
+            transactionDate.getFullYear() + "-" +
+            String(transactionDate.getMonth() + 1).padStart(2, "0") + "-" +
+            String(transactionDate.getDate()).padStart(2, "0");
+
+        const matchesStartDate =
+            !startDate || localDate >= startDate;
+
+        const matchesEndDate =
+            !endDate || localDate <= endDate;
+
+        return (
+            matchesSearch &&
+            matchesOperation &&
+            matchesStartDate &&
+            matchesEndDate
+        );
+    });
+
     return (
         <div className="container-fluid">
 
             {/* PAGE HEADER */}
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
                 <div>
-                    <h3 className="fw-bold mb-1">Inventory Management</h3>
+                    <h3 className="fw-bold mb-1">
+                        Inventory Management
+                    </h3>
+
                     <p className="text-muted mb-0">
                         Monitor stock levels and manage inventory transactions.
                     </p>
@@ -220,6 +273,7 @@ function Inventory() {
                     <i className="bi bi-arrow-clockwise me-2"></i>
                     Refresh
                 </button>
+
             </div>
 
             {/* ERROR MESSAGE */}
@@ -235,15 +289,19 @@ function Inventory() {
                 <div className="col-md-4">
                     <div className="card border-0 shadow-sm h-100">
                         <div className="card-body">
+
                             <div className="text-muted mb-2">
                                 Low Stock Products
                             </div>
+
                             <h2 className="fw-bold text-warning">
                                 {lowStockCount}
                             </h2>
+
                             <small className="text-muted">
                                 Products running low
                             </small>
+
                         </div>
                     </div>
                 </div>
@@ -251,15 +309,19 @@ function Inventory() {
                 <div className="col-md-4">
                     <div className="card border-0 shadow-sm h-100">
                         <div className="card-body">
+
                             <div className="text-muted mb-2">
                                 Out of Stock
                             </div>
+
                             <h2 className="fw-bold text-danger">
                                 {outOfStockCount}
                             </h2>
+
                             <small className="text-muted">
                                 Products with zero stock
                             </small>
+
                         </div>
                     </div>
                 </div>
@@ -267,15 +329,19 @@ function Inventory() {
                 <div className="col-md-4">
                     <div className="card border-0 shadow-sm h-100">
                         <div className="card-body">
+
                             <div className="text-muted mb-2">
                                 Total Stock Alerts
                             </div>
+
                             <h2 className="fw-bold text-success">
                                 {totalAlerts}
                             </h2>
+
                             <small className="text-muted">
                                 Products requiring attention
                             </small>
+
                         </div>
                     </div>
                 </div>
@@ -286,7 +352,9 @@ function Inventory() {
             <div className="card border-0 shadow-sm mb-4">
                 <div className="card-body">
 
-                    <h5 className="fw-bold mb-3">Stock Operations</h5>
+                    <h5 className="fw-bold mb-3">
+                        Stock Operations
+                    </h5>
 
                     <div className="d-flex flex-wrap gap-2">
 
@@ -324,6 +392,7 @@ function Inventory() {
                     <div className="card-body">
 
                         <div className="d-flex justify-content-between align-items-center mb-3">
+
                             <h5 className="fw-bold mb-0">
                                 {currentOperation === "IN" && "Add Stock"}
                                 {currentOperation === "OUT" && "Remove Stock"}
@@ -334,6 +403,7 @@ function Inventory() {
                                 className="btn-close"
                                 onClick={() => setShowForm(false)}
                             ></button>
+
                         </div>
 
                         <form onSubmit={handleSubmit}>
@@ -341,6 +411,7 @@ function Inventory() {
                             <div className="row">
 
                                 <div className="col-md-6 mb-3">
+
                                     <label className="form-label">
                                         Select Product
                                     </label>
@@ -352,7 +423,9 @@ function Inventory() {
                                         onChange={handleChange}
                                         required
                                     >
-                                        <option value="">Select a product</option>
+                                        <option value="">
+                                            Select a product
+                                        </option>
 
                                         {products.map((product) => (
                                             <option
@@ -362,10 +435,12 @@ function Inventory() {
                                                 {product.productCode} - {product.productName} (Stock: {product.quantity})
                                             </option>
                                         ))}
+
                                     </select>
                                 </div>
 
                                 <div className="col-md-6 mb-3">
+
                                     <label className="form-label">
                                         {currentOperation === "IN" && "Quantity to Add"}
                                         {currentOperation === "OUT" && "Quantity to Remove"}
@@ -382,9 +457,11 @@ function Inventory() {
                                         onChange={handleChange}
                                         required
                                     />
+
                                 </div>
 
                                 <div className="col-md-6 mb-3">
+
                                     <label className="form-label">
                                         Reason
                                     </label>
@@ -398,9 +475,11 @@ function Inventory() {
                                         onChange={handleChange}
                                         required
                                     />
+
                                 </div>
 
                                 <div className="col-md-6 mb-3">
+
                                     <label className="form-label">
                                         Performed By
                                     </label>
@@ -414,6 +493,7 @@ function Inventory() {
                                         onChange={handleChange}
                                         required
                                     />
+
                                 </div>
 
                             </div>
@@ -425,12 +505,15 @@ function Inventory() {
                             )}
 
                             <div className="d-flex gap-2">
+
                                 <button
                                     type="submit"
                                     className="btn btn-success"
                                     disabled={submitting}
                                 >
-                                    {submitting ? "Processing..." : "Submit Transaction"}
+                                    {submitting
+                                        ? "Processing..."
+                                        : "Submit Transaction"}
                                 </button>
 
                                 <button
@@ -440,6 +523,7 @@ function Inventory() {
                                 >
                                     Cancel
                                 </button>
+
                             </div>
 
                         </form>
@@ -451,17 +535,23 @@ function Inventory() {
             <div className="card border-0 shadow-sm mb-4">
                 <div className="card-body">
 
-                    <h5 className="fw-bold mb-3">Stock Alerts</h5>
+                    <h5 className="fw-bold mb-3">
+                        Stock Alerts
+                    </h5>
 
                     {outOfStock.length === 0 && lowStock.length === 0 ? (
+
                         <div className="alert alert-success mb-0">
                             All products have sufficient stock.
                         </div>
+
                     ) : (
+
                         <div className="row g-3">
 
                             {outOfStock.length > 0 && (
                                 <div className="col-md-6">
+
                                     <h6 className="text-danger fw-bold">
                                         Out of Stock
                                     </h6>
@@ -471,18 +561,26 @@ function Inventory() {
                                             key={product._id}
                                             className="border rounded p-3 mb-2"
                                         >
-                                            <strong>{product.productCode}</strong>
-                                            <div>{product.productName}</div>
+                                            <strong>
+                                                {product.productCode}
+                                            </strong>
+
+                                            <div>
+                                                {product.productName}
+                                            </div>
+
                                             <small className="text-danger">
                                                 Stock: 0
                                             </small>
                                         </div>
                                     ))}
+
                                 </div>
                             )}
 
                             {lowStock.length > 0 && (
                                 <div className="col-md-6">
+
                                     <h6 className="text-warning fw-bold">
                                         Low Stock
                                     </h6>
@@ -492,18 +590,26 @@ function Inventory() {
                                             key={product._id}
                                             className="border rounded p-3 mb-2"
                                         >
-                                            <strong>{product.productCode}</strong>
-                                            <div>{product.productName}</div>
+                                            <strong>
+                                                {product.productCode}
+                                            </strong>
+
+                                            <div>
+                                                {product.productName}
+                                            </div>
+
                                             <small className="text-warning">
                                                 Stock: {product.quantity}
                                             </small>
                                         </div>
                                     ))}
+
                                 </div>
                             )}
 
                         </div>
                     )}
+
                 </div>
             </div>
 
@@ -515,6 +621,69 @@ function Inventory() {
                         Inventory Transaction History
                     </h5>
 
+                    {/* SEARCH AND FILTERS */}
+                    <div className="row g-3 mb-3">
+
+                        <div className="col-lg-4">
+                            <input
+                                type="text"
+                                className="form-control"
+                                placeholder="Search product, reason or staff..."
+                                value={historySearch}
+                                onChange={(e) => setHistorySearch(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="col-lg-2">
+                            <select
+                                className="form-select"
+                                value={operationFilter}
+                                onChange={(e) => setOperationFilter(e.target.value)}
+                            >
+                                <option value="ALL">All Operations</option>
+                                <option value="IN">Stock In</option>
+                                <option value="OUT">Stock Out</option>
+                                <option value="ADJUSTMENT">Adjustment</option>
+                            </select>
+                        </div>
+
+                        <div className="col-lg-2">
+                            <input
+                                type="date"
+                                className="form-control"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                title="Start Date"
+                            />
+                        </div>
+
+                        <div className="col-lg-2">
+                            <input
+                                type="date"
+                                className="form-control"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}
+                                title="End Date"
+                            />
+                        </div>
+
+                        <div className="col-lg-2">
+                            <button
+                                className="btn btn-outline-secondary w-100"
+                                onClick={() => {
+                                    setHistorySearch("");
+                                    setOperationFilter("ALL");
+                                    setStartDate("");
+                                    setEndDate("");
+                                }}
+                            >
+                                Clear Filters
+                            </button>
+                        </div>
+
+                    </div>
+
+                    {/* TRANSACTION TABLE */}
                     <div className="table-responsive">
 
                         <table className="table table-hover align-middle">
@@ -535,44 +704,84 @@ function Inventory() {
                             <tbody>
 
                                 {loading ? (
+
                                     <tr>
-                                        <td colSpan="8" className="text-center py-4">
+                                        <td
+                                            colSpan="8"
+                                            className="text-center py-4"
+                                        >
                                             Loading inventory...
                                         </td>
                                     </tr>
-                                ) : history.length === 0 ? (
+
+                                ) : filteredHistory.length === 0 ? (
+
                                     <tr>
-                                        <td colSpan="8" className="text-center py-4 text-muted">
-                                            No inventory transactions found.
+                                        <td
+                                            colSpan="8"
+                                            className="text-center py-4 text-muted"
+                                        >
+                                            No matching inventory transactions found.
                                         </td>
                                     </tr>
+
                                 ) : (
-                                    history.map((transaction) => (
+
+                                    filteredHistory.map((transaction) => (
                                         <tr key={transaction._id}>
+
                                             <td>
                                                 <strong>
                                                     {transaction.product?.productCode || "Unknown"}
                                                 </strong>
+
                                                 <div className="small text-muted">
                                                     {transaction.product?.productName || "Unknown"}
                                                 </div>
                                             </td>
 
-                                            <td>{transaction.transactionType}</td>
-                                            <td>{transaction.quantity}</td>
-                                            <td>{transaction.previousQuantity}</td>
-                                            <td>{transaction.newQuantity}</td>
-                                            <td>{transaction.reason}</td>
-                                            <td>{transaction.performedBy}</td>
-                                            <td>{formatDate(transaction.createdAt)}</td>
+                                            <td>
+                                                {transaction.transactionType}
+                                            </td>
+
+                                            <td>
+                                                {transaction.quantity}
+                                            </td>
+
+                                            <td>
+                                                {transaction.previousQuantity}
+                                            </td>
+
+                                            <td>
+                                                {transaction.newQuantity}
+                                            </td>
+
+                                            <td>
+                                                {transaction.reason}
+                                            </td>
+
+                                            <td>
+                                                {transaction.performedBy}
+                                            </td>
+
+                                            <td>
+                                                {formatDate(transaction.createdAt)}
+                                            </td>
+
                                         </tr>
                                     ))
+
                                 )}
 
                             </tbody>
 
                         </table>
                     </div>
+
+                    <div className="text-muted small mt-2">
+                        Showing {filteredHistory.length} of {history.length} transactions.
+                    </div>
+
                 </div>
             </div>
 
