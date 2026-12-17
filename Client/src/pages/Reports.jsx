@@ -133,8 +133,66 @@ function Reports() {
     };
 
     // PRINT / SAVE AS PDF
-    const printReport = () => {
-        window.print();
+    // DOWNLOAD INVENTORY REPORT AS PDF
+    const downloadInventoryPdf = async () => {
+        try {
+            setDownloading(true);
+            setDownloadError("");
+
+            const params = new URLSearchParams();
+
+            params.set("type", reportType);
+
+            if (startDate) {
+                params.set("startDate", startDate);
+            }
+
+            if (endDate) {
+                params.set("endDate", endDate);
+            }
+
+            if (search.trim()) {
+                params.set("search", search.trim());
+            }
+
+            const response = await fetch(
+                `${API_URL}/reports/inventory/pdf?${params.toString()}`
+            );
+
+            if (!response.ok) {
+                let message = "Unable to generate PDF report.";
+
+                try {
+                    const data = await response.json();
+                    message = data.message || message;
+                } catch {
+                    // Keep the default error message.
+                }
+
+                throw new Error(message);
+            }
+
+            const blob = await response.blob();
+
+            const downloadUrl = window.URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = downloadUrl;
+            link.download = `GLG-Inventory-Report-${Date.now()}.pdf`;
+
+            document.body.appendChild(link);
+            link.click();
+
+            link.remove();
+            window.URL.revokeObjectURL(downloadUrl);
+
+        } catch (error) {
+            setDownloadError(error.message);
+
+        } finally {
+            setDownloading(false);
+        }
     };
 
     return (
@@ -506,12 +564,18 @@ function Reports() {
 
                         <button
                             className="btn btn-success"
-                            onClick={printReport}
-                            disabled={loading || filteredHistory.length === 0}
+                            onClick={downloadInventoryPdf}
+                            disabled={loading || downloading}
                         >
                             <i className="bi bi-file-earmark-pdf me-2"></i>
-                            Print / Save as PDF
+
+                            {downloading ? "Generating PDF..." : "Download PDF"}
                         </button>
+                        {downloadError && (
+                            <div className="alert alert-danger mt-3 report-no-print">
+                                {downloadError}
+                            </div>
+                        )}
 
                     </div>
 

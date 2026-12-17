@@ -3,6 +3,7 @@ import MainLayout from "./layouts/MainLayout.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Products from "./pages/Products.jsx";
 import Inventory from "./pages/Inventory";
+ import Reports from "./pages/Reports";
 
 
 function Placeholder({ title }) {
