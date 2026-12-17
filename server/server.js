@@ -8,40 +8,47 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const path = require("path");
 
-// Import Routes
+// IMPORT ROUTES
 const staffRoutes = require("./routes/staffRoutes");
 const productRoutes = require("./routes/productRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const salesRoutes = require("./routes/salesRoutes");
+const reportRoutes = require("./routes/reportRoutes");
 
-// Middleware
+// MIDDLEWARE
 app.use(express.json());
 app.use(cors());
 
-// Serve Frontend
+// SERVE FRONTEND
 app.use(express.static(path.join(__dirname, "../public")));
 
-
-// Staff Routes
+// STAFF ROUTES
 app.use("/api/staff", staffRoutes);
 
-// Product Routes
+// PRODUCT ROUTES
 app.use("/api/products", productRoutes);
+
+// INVENTORY ROUTES
 app.use("/api/inventory", inventoryRoutes);
 
-// Home Route
-app.get("/", (req, res) => {
-    res.send("Welcome to Glory Global Merchandise Inventory Management System");
-});
-// Sales Routes
+// SALES ROUTES
 app.use("/api/sales", salesRoutes);
 
-// Connect to MongoDB Atlas
+// REPORT ROUTES
+app.use("/api/reports", reportRoutes);
+
+// HOME ROUTE
+app.get("/", (req, res) => {
+    res.send(
+        "Welcome to Glory Global Merchandise Inventory Management System"
+    );
+});
+
+// CONNECT TO MONGODB ATLAS
 mongoose.connect(process.env.MONGODB_URI)
     .then(() => {
         console.log("Connected to MongoDB Atlas");
 
-        // Start Server
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });
